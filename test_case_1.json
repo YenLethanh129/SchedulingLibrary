@@ -1,0 +1,387 @@
+{
+    "employees": [
+    {
+      "id": "E01",
+      "name": "Nhân viên 01",
+      "skills": ["TN", "PV"],
+      "availability": {
+        "weekly": {
+          "start": 6,
+          "end": 18
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "name": "Nhân viên 02",
+      "skills": ["TN", "PV"],
+      "availability": {
+        "weekly": {
+          "start": 6,
+          "end": 18
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "name": "Nhân viên 03",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E04",
+      "name": "Nhân viên 04",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E05",
+      "name": "Nhân viên 05",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E06",
+      "name": "Nhân viên 06",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E07",
+      "name": "Nhân viên 07",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E08",
+      "name": "Nhân viên 08",
+      "skills": ["TN", "PV"]
+    },
+    {
+      "id": "E09",
+      "name": "Nhân viên 09",
+      "skills": ["QL", "TN"]
+    },
+    {
+      "id": "E10",
+      "name": "Nhân viên 10",
+      "skills": ["QL", "TN"]
+    },
+    {
+      "id": "E11",
+      "name": "Nhân viên 11",
+      "skills": ["QL", "TN"]
+    },
+    {
+      "id": "E12",
+      "name": "Nhân viên 12",
+      "skills": ["QL", "TN"]
+    },
+    {
+      "id": "E13",
+      "name": "Nhân viên 13",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E14",
+      "name": "Nhân viên 14",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E15",
+      "name": "Nhân viên 15",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E16",
+      "name": "Nhân viên 16",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E17",
+      "name": "Nhân viên 17",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E18",
+      "name": "Nhân viên 18",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E19",
+      "name": "Nhân viên 19",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E20",
+      "name": "Nhân viên 20",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E21",
+      "name": "Nhân viên 21",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E22",
+      "name": "Nhân viên 22",
+      "skills": ["PV", "PB"]
+    },
+    {
+      "id": "E23",
+      "name": "Nhân viên 23",
+      "skills": ["BT", "PB"]
+    },
+    {
+      "id": "E24",
+      "name": "Nhân viên 24",
+      "skills": ["BT", "PB"]
+    },
+    {
+      "id": "E25",
+      "name": "Nhân viên 25",
+      "skills": ["BT", "PB"]
+    },
+    {
+      "id": "E26",
+      "name": "Nhân viên 26",
+      "skills": ["BT", "PB"]
+    },
+    {
+      "id": "E27",
+      "name": "Nhân viên 27",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E28",
+      "name": "Nhân viên 28",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E29",
+      "name": "Nhân viên 29",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E30",
+      "name": "Nhân viên 30",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E31",
+      "name": "Nhân viên 31",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E32",
+      "name": "Nhân viên 32",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E33",
+      "name": "Nhân viên 33",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E34",
+      "name": "Nhân viên 34",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E35",
+      "name": "Nhân viên 35",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E36",
+      "name": "Nhân viên 36",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E37",
+      "name": "Nhân viên 37",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E38",
+      "name": "Nhân viên 38",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E39",
+      "name": "Nhân viên 39",
+      "skills": ["PB"]
+    },
+    {
+      "id": "E40",
+      "name": "Nhân viên 40",
+      "skills": ["PB"]
+    }
+  ],
+  "roles": [
+    {
+      "id": "TN",
+      "name": "Thu ngân",
+      "minDemand": 2
+    },
+    {
+      "id": "QL",
+      "name": "Quản lý",
+      "minDemand": 1
+    },
+    {
+      "id": "PV",
+      "name": "Phục vụ",
+      "minDemand": 2
+    },
+    {
+      "id": "BT",
+      "name": "Bếp trưởng",
+      "minDemand": 1
+    },
+    {
+      "id": "PB",
+      "name": "Phụ bếp",
+      "minDemand": 3
+    }
+  ],
+  "shifts": [
+    {
+      "id": "S1",
+      "startHour": 6,
+      "duration": 8
+    },
+    {
+      "id": "S2",
+      "startHour": 6,
+      "duration": 5
+    },
+    {
+      "id": "S3",
+      "startHour": 11,
+      "duration": 8
+    },
+    {
+      "id": "S4",
+      "startHour": 14,
+      "duration": 5
+    },
+    {
+      "id": "S5",
+      "startHour": 16,
+      "duration": 8
+    },
+    {
+      "id": "S6",
+      "startHour": 19,
+      "duration": 5
+    },
+    {
+      "id": "S7",
+      "startHour": 9,
+      "duration": 7
+    },
+    {
+      "id": "S8",
+      "startHour": 13,
+      "duration": 6
+    }
+  ],
+  "demand": {
+    "TN": {
+      "6": 2,
+      "7": 2,
+      "8": 2,
+      "9": 2,
+      "10": 2,
+      "11": 2,
+      "12": 2,
+      "13": 2,
+      "14": 2,
+      "15": 2,
+      "16": 2,
+      "17": 2,
+      "18": 2,
+      "19": 2,
+      "20": 2,
+      "21": 2,
+      "22": 2,
+      "23": 2
+    },
+    "QL": {
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "18": 1,
+      "19": 1,
+      "20": 1,
+      "21": 1,
+      "22": 1,
+      "23": 1
+    },
+    "PV": {
+      "6": 2,
+      "7": 2,
+      "8": 2,
+      "9": 2,
+      "10": 2,
+      "11": 2,
+      "12": 2,
+      "13": 2,
+      "14": 2,
+      "15": 2,
+      "16": 2,
+      "17": 2,
+      "18": 2,
+      "19": 2,
+      "20": 2,
+      "21": 2,
+      "22": 2,
+      "23": 2
+    },
+    "BT": {
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "18": 1,
+      "19": 1,
+      "20": 1,
+      "21": 1,
+      "22": 1,
+      "23": 1
+    },
+    "PB": {
+      "6": 3,
+      "7": 3,
+      "8": 3,
+      "9": 3,
+      "10": 3,
+      "11": 3,
+      "12": 3,
+      "13": 3,
+      "14": 3,
+      "15": 3,
+      "16": 3,
+      "17": 3,
+      "18": 3,
+      "19": 3,
+      "20": 3,
+      "21": 3,
+      "22": 3,
+      "23": 3
+    }
+  }
+}
