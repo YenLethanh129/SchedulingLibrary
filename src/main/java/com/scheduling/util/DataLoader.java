@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import com.scheduling.model.Role;
 import org.slf4j.Logger;
@@ -104,13 +103,19 @@ public class DataLoader {
         Map<String, Shift> shiftMap = new HashMap<>();
         if (shiftList != null && !shiftList.isEmpty()) {
             // Sử dụng các ca cố định được định nghĩa trong JSON
+            // Tạo 7 bản sao của mỗi ca (một cho mỗi ngày trong tuần)
             for (Map<String, Object> shiftData : shiftList) {
                 String id = (String) shiftData.get("id");
                 Integer startHour = ((Number) shiftData.get("startHour")).intValue();
                 Integer duration = ((Number) shiftData.get("duration")).intValue();
-                Shift shift = new Shift(id, startHour, duration);
-                problem.addShift(shift);
-                shiftMap.put(id, shift);
+                
+                // Tạo shift cho mỗi ngày trong tuần (0-6)
+                for (int dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
+                    String dayShiftId = id + "_day" + dayOfWeek;
+                    Shift shift = new Shift(dayShiftId, startHour, duration, dayOfWeek);
+                    problem.addShift(shift);
+                    shiftMap.put(dayShiftId, shift);
+                }
             }
         }
         // Note: Flexible shift generation will happen after employees are loaded
@@ -134,55 +139,93 @@ public class DataLoader {
                       }
                   }
                  
-              // Đọc availability nếu có
-              @SuppressWarnings("unchecked")
-              Map<String, Object> availability = (Map<String, Object>) empData.get("availability");
-              if (availability != null) {
-                  // Kiểm tra xem đây có phải là availability tuần 아닐
-                  if (availability.containsKey("weekly")) {
-                      // Định dạng mới: availability theo tuần
-                      @SuppressWarnings("unchecked")
-                      Map<String, Object> weekly = (Map<String, Object>) availability.get("weekly");
-                      if (weekly != null) {
-                          // Áp dụng cùng khung giờ cho toàn bộ tuần nếu chỉ định
-                          Object startObj = weekly.get("start");
-                          Object endObj = weekly.get("end");
-                          if (startObj != null && endObj != null) {
-                              int start = ((Number) startObj).intValue();
-                              int end = ((Number) endObj).intValue();
-                              emp.setWeeklyAvailability(start, end);
-                          }
-                      }
-                      
-                      // Áp dụng availability cụ thể cho từng ngày
-                      String[] days = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
-                      for (int dayIdx = 0; dayIdx < 7; dayIdx++) {
-                          String dayKey = days[dayIdx];
-                          if (availability.containsKey(dayKey)) {
-                              @SuppressWarnings("unchecked")
-                              Map<String, Object> dayAvailability = (Map<String, Object>) availability.get(dayKey);
-                              if (dayAvailability != null) {
-                                  Object startObj = dayAvailability.get("start");
-                                  Object endObj = dayAvailability.get("end");
-                                  if (startObj != null && endObj != null) {
-                                      int start = ((Number) startObj).intValue();
-                                      int end = ((Number) endObj).intValue();
-                                      emp.setAvailability(dayIdx, start, end);
-                                  }
-                              }
-                          }
-                      }
-                  } else {
-                      // Định dạng cũ: availability đơn giản (áp dụng cho toàn tuần)
-                      Object startObj = availability.get("start");
-                      Object endObj = availability.get("end");
-                      if (startObj != null && endObj != null) {
-                          int start = ((Number) startObj).intValue();
-                          int end = ((Number) endObj).intValue();
-                          emp.setWeeklyAvailability(start, end);
-                      }
-                  }
-              }
+               // Đọc availability nếu có - hỗ trợ nhiều cấu trúc JSON
+               // 1. availability.monday/tuesday/...
+               // 2. dayWorkTime.workTimeMap.Monday/Tuesday/...
+               @SuppressWarnings("unchecked")
+               Map<String, Object> availability = (Map<String, Object>) empData.get("availability");
+               @SuppressWarnings("unchecked")
+               Map<String, Object> dayWorkTime = (Map<String, Object>) empData.get("dayWorkTime");
+
+               if (availability != null || dayWorkTime != null) {
+                   boolean hasDaySpecificAvailability = false;
+
+                   // Ưu tiên cấu trúc mới: dayWorkTime -> workTimeMap -> Monday
+                   if (dayWorkTime != null && dayWorkTime.containsKey("workTimeMap")) {
+                       @SuppressWarnings("unchecked")
+                       Map<String, Object> workTimeMap = (Map<String, Object>) dayWorkTime.get("workTimeMap");
+                       if (workTimeMap != null) {
+                           String[] jsonDays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+                           for (int dayIdx = 0; dayIdx < 7; dayIdx++) {
+                               String dayKey = jsonDays[dayIdx];
+                               if (workTimeMap.containsKey(dayKey)) {
+                                   hasDaySpecificAvailability = true;
+                                   @SuppressWarnings("unchecked")
+                                   Map<String, Object> dayAvailability = (Map<String, Object>) workTimeMap.get(dayKey);
+                                   if (dayAvailability != null) {
+                                       Object startObj = dayAvailability.get("startTime");
+                                       Object endObj = dayAvailability.get("endTime");
+                                       if (startObj != null && endObj != null) {
+                                           // JSON có thể là số thập phân, làm tròn xuống cho start và lên cho end
+                                           double startDouble = ((Number) startObj).doubleValue();
+                                           double endDouble = ((Number) endObj).doubleValue();
+                                           int start = (int) Math.floor(startDouble);
+                                           int end = (int) Math.ceil(endDouble);
+                                           emp.setAvailability(dayIdx, start, end);
+                                       }
+                                   }
+                               }
+                           }
+                       }
+                   }
+
+                   // Fallback: cấu trúc cũ availability.monday/tuesday/...
+                   if (!hasDaySpecificAvailability && availability != null) {
+                       String[] days = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
+                       for (int dayIdx = 0; dayIdx < 7; dayIdx++) {
+                           String dayKey = days[dayIdx];
+                           if (availability.containsKey(dayKey)) {
+                               hasDaySpecificAvailability = true;
+                               @SuppressWarnings("unchecked")
+                               Map<String, Object> dayAvailability = (Map<String, Object>) availability.get(dayKey);
+                               if (dayAvailability != null) {
+                                   Object startObj = dayAvailability.get("start");
+                                   Object endObj = dayAvailability.get("end");
+                                   if (startObj != null && endObj != null) {
+                                       int start = ((Number) startObj).intValue();
+                                       int end = ((Number) endObj).intValue();
+                                       emp.setAvailability(dayIdx, start, end);
+                                   }
+                               }
+                           }
+                       }
+                   }
+
+                   // Nếu không có day-specific availability, kiểm tra weekly hoặc simple format
+                   if (!hasDaySpecificAvailability && availability != null) {
+                       if (availability.containsKey("weekly")) {
+                           @SuppressWarnings("unchecked")
+                           Map<String, Object> weekly = (Map<String, Object>) availability.get("weekly");
+                           if (weekly != null) {
+                               Object startObj = weekly.get("start");
+                               Object endObj = weekly.get("end");
+                               if (startObj != null && endObj != null) {
+                                   int start = ((Number) startObj).intValue();
+                                   int end = ((Number) endObj).intValue();
+                                   emp.setWeeklyAvailability(start, end);
+                               }
+                           }
+                       } else {
+                           Object startObj = availability.get("start");
+                           Object endObj = availability.get("end");
+                           if (startObj != null && endObj != null) {
+                               int start = ((Number) startObj).intValue();
+                               int end = ((Number) endObj).intValue();
+                               emp.setWeeklyAvailability(start, end);
+                           }
+                       }
+                   }
+               }
 
                 problem.addEmployee(emp);
             }
@@ -210,10 +253,8 @@ public class DataLoader {
         List<Map<String, Object>> shiftListCheck = (List<Map<String, Object>>) data.get("shifts");
         if ((shiftListCheck == null || shiftListCheck.isEmpty()) && !problem.getEmployees().isEmpty()) {
             Map<String, Shift> flexibleShifts = generateFlexibleShifts(problem);
-            System.out.println("Generated " + flexibleShifts.size() + " flexible shifts based on employee availability");
             for (Shift shift : flexibleShifts.values()) {
                 problem.addShift(shift);
-                System.out.println("Added shift: " + shift.getId() + " (" + shift.getStartHour() + "-" + (shift.getStartHour() + shift.getDuration()) + ")");
             }
         }
 
@@ -223,63 +264,57 @@ public class DataLoader {
 
     /**
      * Tạo các ca linh hoạt dựa trên lịch đăng ký của nhân viên.
-     * Mỗi nhân viên sẽ có các ca con từ 5-8 giờ trong khung giờ họ đăng ký mỗi ngày.
-     * Các ca được tạo sao cho không chồng lappone với nhau cho cùng một nhân viên.
+     * Store hours: 6-24 (cố định).
+     * Mỗi ca có duration 5-8 tiếng, đảm bảo >= 5 tiếng.
+     * Start times: bất kỳ trong khung giờ của nhân viên, nhưng đảm bảo:
+     *   - start >= 6 (store open)
+     *   - end <= 24 (store close)
+     *   - end <= empEnd (employee availability)
+     * 
+     * OPTIMIZED: Chỉ tạo các ca phổ biến (5h và 8h) để giảm số lượng shifts
      */
     private static Map<String, Shift> generateFlexibleShifts(SchedulingProblem problem) {
         Map<String, Shift> shiftMap = new HashMap<>();
-        int shiftCounter = 1;
 
-        // Với mỗi nhân viên, tạo các ca tiềm năng từ 5-8 giờ trong khung giờ đăng ký của họ cho mỗi ngày
+        final int STORE_OPEN = 6;
+        final int STORE_CLOSE = 24;
+        final int MIN_DURATION = 5;
+        final int MAX_DURATION = 8;
+
         for (Employee emp : problem.getEmployees()) {
-            // Tạo ca cho từng ngày trong tuần
             for (int dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
                 int empStart = emp.getAvailabilityStart(dayOfWeek);
                 int empEnd = emp.getAvailabilityEnd(dayOfWeek);
-                
-                // Bỏ qua nếu availability không hợp lệ cho ngày này
-                if (empStart >= empEnd) {
-                    continue;
-                }
-                
-                // Tạo các ca có độ dài từ 5-8 giờ trong khung giờ [empStart, empEnd] cho ngày này
-                // Chiến lược đơn giản: tạo các ca coMemori cực đại (8 giờ) trước, sau đó giảm dần
-                // Điều này giúp giảm tổng số ca và tương tự với heuristic
-                
-                // Đầu tiên, cố gắng tạo ca 8 giờ
-                for (int start = empStart; start <= empEnd - 8; start++) {
-                    String shiftId = "FLEX_" + emp.getId() + "_day" + dayOfWeek + "_" + shiftCounter++;
-                    Shift shift = new Shift(shiftId, start, 8);
-                    problem.addShift(shift);
-                    shiftMap.put(shiftId, shift);
-                }
-                
-                // Sau đó tạo ca 7 giờ
-                for (int start = empStart; start <= empEnd - 7; start++) {
-                    String shiftId = "FLEX_" + emp.getId() + "_day" + dayOfWeek + "_" + shiftCounter++;
-                    Shift shift = new Shift(shiftId, start, 7);
-                    problem.addShift(shift);
-                    shiftMap.put(shiftId, shift);
-                }
-                
-                // Sau đó tạo ca 6 giờ
-                for (int start = empStart; start <= empEnd - 6; start++) {
-                    String shiftId = "FLEX_" + emp.getId() + "_day" + dayOfWeek + "_" + shiftCounter++;
-                    Shift shift = new Shift(shiftId, start, 6);
-                    problem.addShift(shift);
-                    shiftMap.put(shiftId, shift);
-                }
-                
-                // Cuối cùng tạo ca 5 giờ
-                for (int start = empStart; start <= empEnd - 5; start++) {
-                    String shiftId = "FLEX_" + emp.getId() + "_day" + dayOfWeek + "_" + shiftCounter++;
-                    Shift shift = new Shift(shiftId, start, 5);
-                    problem.addShift(shift);
-                    shiftMap.put(shiftId, shift);
+
+                // Nếu thời gian bắt đầu >= kết thúc -> Bỏ qua
+                if (empStart >= empEnd) continue;
+
+                int actualStart = Math.max(empStart, STORE_OPEN);
+                int actualEnd = Math.min(empEnd, STORE_CLOSE);
+
+                // Nếu tổng thời gian rảnh nhỏ hơn ca tối thiểu (5h) -> Không thể làm
+                if (actualEnd - actualStart < MIN_DURATION) continue;
+
+                // TẠO TẤT CẢ TỔ HỢP CA LÀM VIỆC CÓ THỂ
+                // Chạy từng giờ bắt đầu có thể
+                for (int startHour = actualStart; startHour <= actualEnd - MIN_DURATION; startHour++) {
+                    // Chạy từng độ dài ca từ 5 đến 8 tiếng
+                    for (int duration = MIN_DURATION; duration <= MAX_DURATION; duration++) {
+                        int endTime = startHour + duration;
+
+                        // RÀNG BUỘC CỨNG: Ca phải kết thúc trước lúc đóng cửa và trước lúc nhân viên bận
+                        if (endTime > STORE_CLOSE || endTime > actualEnd) {
+                            continue;
+                        }
+
+                        // Định danh ID ca làm việc rõ ràng
+                        String shiftId = "FLEX_" + emp.getId() + "_day" + dayOfWeek + "_" + startHour + "h" + duration;
+                        Shift shift = new Shift(shiftId, startHour, duration, dayOfWeek);
+                        shiftMap.put(shiftId, shift);
+                    }
                 }
             }
         }
-
-         return shiftMap;
+        return shiftMap;
     }
 }

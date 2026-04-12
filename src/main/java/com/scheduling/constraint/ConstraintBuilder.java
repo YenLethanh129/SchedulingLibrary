@@ -28,9 +28,13 @@ public class ConstraintBuilder {
     }
 
     /**
-     * Ràng buộc 1: Đáp ứng yêu cầu nhu cầu nhân sự.
-     * Tại bất kỳ khung giờ t nào, tổng số nhân viên đang làm vai trò r phải >= D[r,t]
-     * Σ_e Σ_s (X[e,s,r] * W[s,t]) >= D[r,t]  ∀r ∈ R, ∀t ∈ T
+     * Ràng buộc 1: Đáp ứng yêu cầu nhu cầu nhân sự theo từng ngày.
+     * Tại bất kỳ ngày d và giờ t, tổng số nhân viên đang làm vai trò r phải >= D[r,t]
+     * Σ_e Σ_s (X[e,s,r] * W[s,t,d]) >= D[r,t]  ∀r ∈ R, ∀d ∈ [0..6], ∀t ∈ T
+     */
+    /**
+     * Ràng buộc 1: Đáp ứng yêu cầu nhu cầu nhân sự theo từng ngày.
+     * Tại bất kỳ ngày d và giờ t, tổng số nhân viên đang làm vai trò r phải >= D[r,t]
      */
     public static List<MPConstraint> buildDemandConstraints(
             MPSolver solver,
@@ -45,46 +49,61 @@ public class ConstraintBuilder {
 
         // Với mỗi vai trò r
         for (Role role : roles) {
-            // Với mỗi giờ t từ 0 đến 23
-            for (int hour = 0; hour < 24; hour++) {
-                int demand = problem.getDemand(role, hour);
+            // Với mỗi ngày trong tuần d
+            for (int day = 0; day < 7; day++) {
+                // Với mỗi giờ t từ 0 đến 23
+                for (int hour = 0; hour < 24; hour++) {
+                    int demand = problem.getDemand(role, hour);
 
-                // Chỉ tạo ràng buộc nếu có nhu cầu
-                if (demand > 0) {
-                    double[] coefficients = new double[employees.size() * shifts.size()];
-                    MPVariable[] vars = new MPVariable[employees.size() * shifts.size()];
-                    int idx = 0;
+                    // Chỉ tạo ràng buộc nếu có nhu cầu
+                    if (demand > 0) {
+                        double[] coefficients = new double[employees.size() * shifts.size()];
+                        MPVariable[] vars = new MPVariable[employees.size() * shifts.size()];
+                        int idx = 0;
 
-                    // Tính tổng: Σ_e Σ_s (X[e,s,r] * W[s,t])
-                    for (Employee emp : employees) {
-                        for (Shift shift : shifts) {
-                            String empId = emp.getId();
-                            String shiftId = shift.getId();
-                            String roleId = role.getId();
+                        // Tính tổng: Σ_e Σ_s (X[e,s,r] * W[s,t,d])
+                        for (Employee emp : employees) {
+                            for (Shift shift : shifts) {
+                                String empId = emp.getId();
+                                String shiftId = shift.getId();
+                                String roleId = role.getId();
 
-                            if (variables.containsKey(empId) &&
-                                    variables.get(empId).containsKey(shiftId) &&
-                                    variables.get(empId).get(shiftId).containsKey(roleId)) {
+                                // Chỉ xét shift thuộc đúng ngày đang xét
+                                if (shift.getDayOfWeek() != day) {
+                                    continue;
+                                }
 
-                                // W[s,t] = 1 nếu ca s bao phủ giờ t, ngược lại 0
-                                double w_st = shift.covers(hour) ? 1.0 : 0.0;
+                                if (variables.containsKey(empId) &&
+                                        variables.get(empId).containsKey(shiftId) &&
+                                        variables.get(empId).get(shiftId).containsKey(roleId)) {
 
-                                vars[idx] = variables.get(empId).get(shiftId).get(roleId);
-                                coefficients[idx] = w_st;
-                                idx++;
+                                    // Lấy giờ rảnh thực tế của nhân viên trong ngày đang xét
+                                    int empStart = emp.getAvailabilityStart(day);
+                                    int empEnd = emp.getAvailabilityEnd(day);
+
+                                    // SỬA LỖI TẠI ĐÂY: W[s,t,d] = 1 nếu ca s bao phủ giờ t
+                                    // VÀ nhân viên thực sự chưa đi về (hour < empEnd)
+                                    double w_st = (shift.covers(hour) && hour >= empStart && hour < empEnd) ? 1.0 : 0.0;
+
+                                    vars[idx] = variables.get(empId).get(shiftId).get(roleId);
+                                    coefficients[idx] = w_st;
+                                    idx++;
+                                }
                             }
                         }
-                    }
 
-                    // Tạo ràng buộc: Σ >= demand
-                    MPConstraint constraint = solver.makeConstraint(
-                            demand, Double.POSITIVE_INFINITY,
-                            String.format("demand_%s_hour_%d", role.getId(), hour)
-                    );
-                    for (int i = 0; i < idx; i++) {
-                        constraint.setCoefficient(vars[i], coefficients[i]);
+                        // Tạo ràng buộc: Σ >= demand
+                        if (idx > 0) { // Đảm bảo không tạo constraint trống
+                            MPConstraint constraint = solver.makeConstraint(
+                                    demand, Double.POSITIVE_INFINITY,
+                                    String.format("demand_%s_day_%d_hour_%d", role.getId(), day, hour)
+                            );
+                            for (int i = 0; i < idx; i++) {
+                                constraint.setCoefficient(vars[i], coefficients[i]);
+                            }
+                            constraints.add(constraint);
+                        }
                     }
-                    constraints.add(constraint);
                 }
             }
         }
@@ -94,7 +113,8 @@ public class ConstraintBuilder {
 
     /**
      * Ràng buộc 2: Mỗi nhân viên chỉ được làm tối đa 1 ca/ngày.
-     * Σ_s Σ_r X[e,s,r] <= 1  ∀e ∈ E
+     * Σ_s Σ_r X[e,s,r] <= 1  ∀e ∈ E, ∀day ∈ {0..6}
+     * (Chỉ tính các shifts trong cùng một ngày)
      */
     public static List<MPConstraint> buildShiftLimitConstraints(
             MPSolver solver,
@@ -107,37 +127,42 @@ public class ConstraintBuilder {
         Set<Shift> shifts = problem.getShifts();
         Set<Role> roles = problem.getRoles();
 
-        // Với mỗi nhân viên e
+        // Với mỗi nhân viên e và mỗi ngày trong tuần
         for (Employee emp : employees) {
             String empId = emp.getId();
+            
+            // Tạo ràng buộc cho mỗi ngày trong tuần (0-6)
+            for (int day = 0; day < 7; day++) {
+                List<MPVariable> dayVars = new ArrayList<>();
+                
+                // Tính tổng: Σ_s Σ_r X[e,s,r] cho các shifts trong ngày này
+                for (Shift shift : shifts) {
+                    // Chỉ xét các shifts thuộc ngày này hoặc áp dụng cho tất cả các ngày
+                    if (shift.getDayOfWeek() == day || shift.getDayOfWeek() == -1) {
+                        for (Role role : roles) {
+                            if (variables.containsKey(empId) &&
+                                    variables.get(empId).containsKey(shift.getId()) &&
+                                    variables.get(empId).get(shift.getId()).containsKey(role.getId())) {
 
-            double[] coefficients = new double[shifts.size() * roles.size()];
-            MPVariable[] vars = new MPVariable[shifts.size() * roles.size()];
-            int idx = 0;
-
-            // Tính tổng: Σ_s Σ_r X[e,s,r]
-            for (Shift shift : shifts) {
-                for (Role role : roles) {
-                    if (variables.containsKey(empId) &&
-                            variables.get(empId).containsKey(shift.getId()) &&
-                            variables.get(empId).get(shift.getId()).containsKey(role.getId())) {
-
-                        vars[idx] = variables.get(empId).get(shift.getId()).get(role.getId());
-                        coefficients[idx] = 1.0;
-                        idx++;
+                                dayVars.add(variables.get(empId).get(shift.getId()).get(role.getId()));
+                            }
+                        }
                     }
                 }
+                
+                // Chỉ tạo ràng buộc nếu có ít nhất 1 biến cho ngày này
+                if (!dayVars.isEmpty()) {
+                    // Tạo ràng buộc: Σ <= 1
+                    MPConstraint constraint = solver.makeConstraint(
+                            0, 1,
+                            String.format("shift_limit_%s_day%d", empId, day)
+                    );
+                    for (MPVariable var : dayVars) {
+                        constraint.setCoefficient(var, 1.0);
+                    }
+                    constraints.add(constraint);
+                }
             }
-
-            // Tạo ràng buộc: Σ <= 1
-            MPConstraint constraint = solver.makeConstraint(
-                    0, 1,
-                    String.format("shift_limit_%s", empId)
-            );
-            for (int i = 0; i < idx; i++) {
-                constraint.setCoefficient(vars[i], coefficients[i]);
-            }
-            constraints.add(constraint);
         }
 
         return constraints;

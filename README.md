@@ -97,15 +97,16 @@ System.out.println(solution);
 
 ```java
 import com.scheduling.util.DataLoader;
-import com.scheduling.util.SchedulingExample;
 
 // Tạo bài toán mẫu cho cửa hàng Fastfood
 SchedulingProblem problem = DataLoader.createSampleProblem();
 
-// Giải và in kết quả
-SchedulingSolver solver = new SchedulingSolver(problem);
-SchedulingSolution solution = solver.solve();
-SchedulingExample.printSolution(solution);
+        // Giải và in kết quả
+        SchedulingSolver solver = new SchedulingSolver(problem);
+        SchedulingSolution solution = solver.solve();
+SchedulingExample.
+
+        printSolution(solution);
 ```
 
 ## Định dạng JSON Input

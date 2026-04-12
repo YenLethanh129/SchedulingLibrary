@@ -74,53 +74,17 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
                  <executions>
-                     <execution>
-                         <id>simple</id>
-                         <goals>
-                             <goal>java</goal>
-                         </goals>
-                         <configuration>
-                             <mainClass>com.scheduling.util.SimpleExample</mainClass>
-                         </configuration>
-                     </execution>
-                     <execution>
-                         <id>basic</id>
-                         <goals>
-                             <goal>java</goal>
-                         </goals>
-                         <configuration>
-                             <mainClass>com.scheduling.util.SchedulingExample</mainClass>
-                         </configuration>
-                     </execution>
-                     <execution>
-                         <id>advanced</id>
-                         <goals>
-                             <goal>java</goal>
-                         </goals>
-                         <configuration>
-                             <mainClass>com.scheduling.util.AdvancedExample</mainClass>
-                         </configuration>
-                     </execution>
-                     <execution>
-                         <id>test-flexible</id>
-                         <goals>
-                             <goal>java</goal>
-                         </goals>
-                         <configuration>
-                             <mainClass>com.scheduling.util.TestFlexibleExample</mainClass>
-                         </configuration>
-                     </execution>
-                     <execution>
-                         <id>main</id>
-                         <goals>
-                             <goal>java</goal>
-                         </goals>
-                         <configuration>
-                             <mainClass>com.scheduling.Main</mainClass>
-                         </configuration>
-                     </execution>
+                      <execution>
+                          <id>main</id>
+                          <goals>
+                              <goal>java</goal>
+                          </goals>
+                          <configuration>
+                              <mainClass>com.scheduling.Main</mainClass>
+                          </configuration>
+                      </execution>
                  </executions>
-            </plugin>
+              </plugin>
 
             <!-- JAR Plugin -->
             <plugin>
@@ -134,6 +98,29 @@
                         </manifest>
                     </archive>
                 </configuration>
+            </plugin>
+
+            <!-- Shade Plugin for Fat JAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>scheduling-library-fat</finalName>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.scheduling.Main</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
