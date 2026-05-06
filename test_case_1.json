@@ -45,10 +45,35 @@
     {"id": "E39", "name": "Đặng Văn AM", "skills": ["PB"], "availability": {"monday": {"start": 6, "end": 12}, "tuesday": {"start": 6, "end": 18}, "wednesday": {"start": 6, "end": 12}, "thursday": {"start": 6, "end": 18}, "friday": {"start": 6, "end": 12}, "saturday": {"start": 6, "end": 18}, "sunday": {"start": 6, "end": 12}}},
     {"id": "E40", "name": "Bùi Thị AN", "skills": ["PB"], "availability": {"monday": {"start": 12, "end": 23}, "tuesday": {"start": 12, "end": 23}, "wednesday": {"start": 6, "end": 23}, "thursday": {"start": 12, "end": 23}, "friday": {"start": 12, "end": 23}, "saturday": {"start": 12, "end": 23}, "sunday": {"start": 6, "end": 23}}}
   ],
-  "shifts": [
-    {"id": "S1", "startHour": 6, "duration": 6},
-    {"id": "S2", "startHour": 12, "duration": 6},
-    {"id": "S3", "startHour": 18, "duration": 6}
+"shifts": [
+    {"id": "monday_S1", "day": "monday", "startHour": 6, "duration": 6},
+    {"id": "monday_S4", "day": "monday", "startHour": 9, "duration": 5},
+    {"id": "monday_S2", "day": "monday", "startHour": 12, "duration": 6},
+    {"id": "monday_S3", "day": "monday", "startHour": 18, "duration": 6},
+    {"id": "tuesday_S1", "day": "tuesday", "startHour": 6, "duration": 6},
+    {"id": "tuesday_S4", "day": "tuesday", "startHour": 9, "duration": 5},
+    {"id": "tuesday_S2", "day": "tuesday", "startHour": 12, "duration": 6},
+    {"id": "tuesday_S3", "day": "tuesday", "startHour": 18, "duration": 6},
+    {"id": "wednesday_S1", "day": "wednesday", "startHour": 6, "duration": 6},
+    {"id": "wednesday_S4", "day": "wednesday", "startHour": 9, "duration": 5},
+    {"id": "wednesday_S2", "day": "wednesday", "startHour": 12, "duration": 6},
+    {"id": "wednesday_S3", "day": "wednesday", "startHour": 18, "duration": 6},
+    {"id": "thursday_S1", "day": "thursday", "startHour": 6, "duration": 6},
+    {"id": "thursday_S4", "day": "thursday", "startHour": 9, "duration": 5},
+    {"id": "thursday_S2", "day": "thursday", "startHour": 12, "duration": 6},
+    {"id": "thursday_S3", "day": "thursday", "startHour": 18, "duration": 6},
+    {"id": "friday_S1", "day": "friday", "startHour": 6, "duration": 6},
+    {"id": "friday_S4", "day": "friday", "startHour": 9, "duration": 5},
+    {"id": "friday_S2", "day": "friday", "startHour": 12, "duration": 6},
+    {"id": "friday_S3", "day": "friday", "startHour": 18, "duration": 6},
+    {"id": "saturday_S1", "day": "saturday", "startHour": 6, "duration": 6},
+    {"id": "saturday_S4", "day": "saturday", "startHour": 9, "duration": 5},
+    {"id": "saturday_S2", "day": "saturday", "startHour": 12, "duration": 6},
+    {"id": "saturday_S3", "day": "saturday", "startHour": 18, "duration": 6},
+    {"id": "sunday_S1", "day": "sunday", "startHour": 6, "duration": 6},
+    {"id": "sunday_S4", "day": "sunday", "startHour": 9, "duration": 5},
+    {"id": "sunday_S2", "day": "sunday", "startHour": 12, "duration": 6},
+    {"id": "sunday_S3", "day": "sunday", "startHour": 18, "duration": 6}
   ],
   "roles": [
     {"id": "TN", "name": "Thu ngân", "minDemand": 2},
@@ -58,10 +83,50 @@
     {"id": "PB", "name": "Phụ bếp", "minDemand": 3}
   ],
   "demand": {
-    "TN": {"6": 2, "7": 2, "8": 2, "9": 2, "10": 2, "11": 2, "12": 2, "13": 2, "14": 2, "15": 2, "16": 2, "17": 2, "18": 2, "19": 2, "20": 2, "21": 2, "22": 2},
-    "QL": {"6": 1, "7": 1, "8": 1, "9": 1, "10": 1, "11": 1, "12": 1, "13": 1, "14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "20": 1, "21": 1, "22": 1},
-    "PV": {"6": 2, "7": 2, "8": 2, "9": 2, "10": 2, "11": 2, "12": 2, "13": 2, "14": 2, "15": 2, "16": 2, "17": 2, "18": 2, "19": 2, "20": 2, "21": 2, "22": 2},
-    "BT": {"6": 1, "7": 1, "8": 1, "9": 1, "10": 1, "11": 1, "12": 1, "13": 1, "14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "20": 1, "21": 1, "22": 1},
-    "PB": {"6": 2, "7": 2, "8": 2, "9": 2, "10": 2, "11": 2, "12": 2, "13": 2, "14": 2, "15": 2, "16": 2, "17": 2, "18": 2, "19": 2, "20": 2, "21": 2, "22": 2}
+    "TN": {
+      "monday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "tuesday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "wednesday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "thursday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "friday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "saturday": {"S1": 3, "S4": 2, "S2": 3, "S3": 3},
+      "sunday": {"S1": 3, "S4": 2, "S2": 3, "S3": 3}
+    },
+    "QL": {
+      "monday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "tuesday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "wednesday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "thursday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "friday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "saturday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "sunday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2}
+    },
+    "PV": {
+      "monday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "tuesday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "wednesday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "thursday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "friday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "saturday": {"S1": 4, "S4": 2, "S2": 4, "S3": 4},
+      "sunday": {"S1": 4, "S4": 2, "S2": 4, "S3": 4}
+    },
+    "BT": {
+      "monday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "tuesday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "wednesday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "thursday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "friday": {"S1": 1, "S4": 0, "S2": 1, "S3": 1},
+      "saturday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2},
+      "sunday": {"S1": 2, "S4": 1, "S2": 2, "S3": 2}
+    },
+    "PB": {
+      "monday": {"S1": 2, "S4": 2, "S2": 2, "S3": 2},
+      "tuesday": {"S1": 2, "S4": 2, "S2": 2, "S3": 2},
+      "wednesday": {"S1": 2, "S4": 2, "S2": 2, "S3": 2},
+      "thursday": {"S1": 2, "S4": 2, "S2": 2, "S3": 2},
+      "friday": {"S1": 2, "S4": 2, "S2": 2, "S3": 2},
+      "saturday": {"S1": 4, "S4": 3, "S2": 4, "S3": 4},
+      "sunday": {"S1": 4, "S4": 3, "S2": 4, "S3": 4}
+    }
   }
 }

@@ -231,22 +231,7 @@ public class DataLoader {
             }
         }
 
-        // Tải Demand Matrix
-        @SuppressWarnings("unchecked")
-        Map<String, Map<String, Number>> demandMap = (Map<String, Map<String, Number>>) data.get("demand");
-        if (demandMap != null) {
-            for (String roleId : demandMap.keySet()) {
-                Role role = roleMap.get(roleId);
-                if (role != null) {
-                    Map<String, Number> hourDemand = demandMap.get(roleId);
-                    for (String hourStr : hourDemand.keySet()) {
-                        int hour = Integer.parseInt(hourStr);
-                        int demand = hourDemand.get(hourStr).intValue();
-                        problem.setDemand(role, hour, demand);
-                    }
-                }
-            }
-        }
+        loadDemandWithDaySupport(data, roleMap, problem);
 
         // Tạo các ca linh hoạt nếu không có shifts được định nghĩa trong JSON
         @SuppressWarnings("unchecked")
@@ -260,6 +245,98 @@ public class DataLoader {
 
         logger.info("Successfully loaded problem: {}", problem);
         return problem;
+    }
+
+    /**
+     * Load demand với hỗ trợ format theo ngày.
+     * Format 1 (cũ): demand[role][hour] = demand (áp dụng cho tất cả các ngày)
+     * Format 2 (mới): demand[role][day][shift] = demand (theo ngày cụ thể)
+     */
+    @SuppressWarnings("unchecked")
+    private static void loadDemandWithDaySupport(
+            Map<String, Object> data,
+            Map<String, Role> roleMap,
+            SchedulingProblem problem) {
+        
+        Object demandObj = data.get("demand");
+        if (demandObj == null) return;
+        
+        // Kiểm tra format: nếu có key "monday" hoặc "tuesday" ở level 2 -> format mới
+        if (demandObj instanceof Map) {
+            Map<String, Object> demandMap = (Map<String, Object>) demandObj;
+            String[] dayKeys = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
+            
+            // Lấy một role sample để check
+            Object sampleRole = demandMap.get("TN");
+            if (sampleRole instanceof Map) {
+                Map<String, Object> sampleMap = (Map<String, Object>) sampleRole;
+                boolean hasDayFormat = sampleMap.containsKey("monday") || sampleMap.containsKey("tuesday");
+                
+                if (hasDayFormat) {
+                    // Format mới: demand[role][day][shift/hour] = demand
+                    for (String roleId : demandMap.keySet()) {
+                        Role role = roleMap.get(roleId);
+                        if (role == null) continue;
+                        
+                        Map<String, Object> roleDemand = (Map<String, Object>) demandMap.get(roleId);
+                        for (int dayIdx = 0; dayIdx < 7; dayIdx++) {
+                            String dayKey = dayKeys[dayIdx];
+                            if (!roleDemand.containsKey(dayKey)) continue;
+                            
+                            Map<String, Number> shiftDemand = (Map<String, Number>) roleDemand.get(dayKey);
+                            for (String shiftKey : shiftDemand.keySet()) {
+                                int demand = shiftDemand.get(shiftKey).intValue();
+                                int hour = parseShiftKey(shiftKey);
+                                if (hour >= 0) {
+                                    problem.setDemand(role, dayIdx, hour, demand);
+                                }
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+        }
+        
+        // Format cũ: demand[role][hour] = demand (áp dụng cho tất cả các ngày)
+        Map<String, Map<String, Number>> oldFormat = (Map<String, Map<String, Number>>) demandObj;
+        for (String roleId : oldFormat.keySet()) {
+            Role role = roleMap.get(roleId);
+            if (role == null) continue;
+            
+            Map<String, Number> hourDemand = oldFormat.get(roleId);
+            for (String hourStr : hourDemand.keySet()) {
+                int hour = Integer.parseInt(hourStr);
+                int demand = hourDemand.get(hourStr).intValue();
+                problem.setDemand(role, hour, demand);
+            }
+        }
+    }
+
+    /**
+     * Parse shift key (S1, S2, S3, S4 hoặc số giờ 6,12,18) thành giờ.
+     */
+    private static int parseShiftKey(String key) {
+        if (key == null) return -1;
+        
+        // Nếu là số, parse trực tiếp
+        if (key.matches("\\d+")) {
+            return Integer.parseInt(key);
+        }
+        
+        // Parse S1->6, S2->12, S3->18, S4->9,...
+        String num = key.replaceAll("[^0-9]", "");
+        if (!num.isEmpty()) {
+            int shiftNum = Integer.parseInt(num);
+            if (shiftNum >= 1 && shiftNum <= 3) {
+                return (shiftNum - 1) * 6 + 6;
+            }
+            // S4 = 9 giờ (ca đặc biệt)
+            if (shiftNum == 4) {
+                return 9;
+            }
+        }
+        return -1;
     }
 
     /**

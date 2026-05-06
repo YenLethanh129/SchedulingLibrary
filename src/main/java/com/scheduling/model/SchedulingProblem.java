@@ -15,7 +15,7 @@ public class SchedulingProblem {
     private final Set<Employee> employees;  // Tập E
     private final Set<Role> roles;          // Tập R
     private final Set<Shift> shifts;        // Tập S
-    private final Map<Role, Map<Integer, Integer>> demandMatrix;  // D[r,t]: Nhu cầu
+    private final Map<Role, Map<Integer, Map<Integer, Integer>>> demandMatrix;  // D[r,day,hour]: Nhu cầu theo ngày
 
     public SchedulingProblem() {
         this.employees = new HashSet<>();
@@ -76,19 +76,50 @@ public class SchedulingProblem {
     }
 
     // ========== Demand Matrix ==========
-    public void setDemand(Role role, int hour, int demand) {
+    public void setDemand(Role role, int day, int hour, int demand) {
         if (hour < 0 || hour >= 24) {
             throw new IllegalArgumentException("Hour must be between 0 and 23");
         }
-        demandMatrix.computeIfAbsent(role, k -> new HashMap<>()).put(hour, demand);
+        if (day < 0 || day > 6) {
+            throw new IllegalArgumentException("Day must be between 0 and 6");
+        }
+        demandMatrix.computeIfAbsent(role, k -> new HashMap<>())
+                   .computeIfAbsent(day, k -> new HashMap<>())
+                   .put(hour, demand);
+    }
+
+    public void setDemand(Role role, int hour, int demand) {
+        // Default: set demand for all days (for backward compatibility)
+        for (int day = 0; day < 7; day++) {
+            setDemand(role, day, hour, demand);
+        }
+    }
+
+    public int getDemand(Role role, int day, int hour) {
+        return demandMatrix.getOrDefault(role, new HashMap<>())
+                .getOrDefault(day, new HashMap<>())
+                .getOrDefault(hour, 0);
     }
 
     public int getDemand(Role role, int hour) {
-        return demandMatrix.getOrDefault(role, new HashMap<>()).getOrDefault(hour, 0);
+        // Default: get demand from day 0 (Monday) for backward compatibility
+        return getDemand(role, 0, hour);
     }
 
     public Map<Integer, Integer> getDemandForRole(Role role) {
-        return Collections.unmodifiableMap(demandMatrix.getOrDefault(role, new HashMap<>()));
+        // Return demand for day 0 (Monday) for backward compatibility
+        return Collections.unmodifiableMap(
+            demandMatrix.getOrDefault(role, new HashMap<>()).getOrDefault(0, new HashMap<>())
+        );
+    }
+
+    public Map<Integer, Map<Integer, Integer>> getDemandForRoleByDay(Role role) {
+        Map<Integer, Map<Integer, Integer>> result = new HashMap<>();
+        Map<Integer, Map<Integer, Integer>> roleDemand = demandMatrix.getOrDefault(role, new HashMap<>());
+        for (Map.Entry<Integer, Map<Integer, Integer>> entry : roleDemand.entrySet()) {
+            result.put(entry.getKey(), Collections.unmodifiableMap(entry.getValue()));
+        }
+        return result;
     }
 
     // ========== Validation ==========
